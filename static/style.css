@@ -1,0 +1,203 @@
+body {
+    font-family: Arial, sans-serif;
+    background: linear-gradient(90deg, #0f0f0f, #4a00e0, #8e2de2);
+    margin: 0;
+    padding: 0;
+}
+
+.container {
+    max-width: 800px;
+    background:#ffffff;
+    margin: 50px auto;
+    border-radius: 15px;
+    box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+    overflow: hidden;
+}
+
+.header {
+    background: linear-gradient(90deg, #4a6cf7, #8e2de2);
+    color:#E9E3DF;
+    padding: 30px;
+    text-align: center;
+}
+
+.header img {
+    width: 50px;
+    margin-bottom: 10px;
+}
+
+.header h1 {
+    margin: 10px 0;
+    font-size: 28px;
+}
+
+.form-section {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 20px;
+    padding: 30px;
+}
+
+.form-group {
+    flex: 1 1 45%;
+    display: flex;
+    flex-direction: column;
+}
+
+.form-group label {
+    margin-bottom: 8px;
+    font-weight: 600;
+}
+
+.form-group input, .form-group select {
+    padding: 12px;
+    font-size: 16px;
+    border: 1px solid #dcdfe6;
+    border-radius: 8px;
+    outline: none;
+}
+
+.form-group input:focus, .form-group select:focus {
+    border-color: #3b82f6; /* Tailwind's blue-500 */
+    box-shadow: 0 0 6px rgba(59, 130, 246, 0.5);
+}
+
+.submit-btn {
+    width: calc(100% - 60px);
+    margin: 0 30px 30px;
+    padding: 15px;
+    font-size: 20px;
+    font-weight: bolder;
+    background: linear-gradient(90deg, #4a6cf7, #8e2de2);
+    color: whitesmoke;
+    border: none;
+    border-radius: 10px;
+    cursor: pointer;
+    transition: all 0.3s ease; /* Smooth animation */
+    box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1); /* Base shadow */
+}
+
+.submit-btn:hover {
+    transform: scale(1.05); /* Slight scale-up */
+    box-shadow: 0 0 15px rgba(142, 45, 226, 0.6); /* Glow */
+    opacity: 1;
+}
+
+/* Optional: subtle press animation on click */
+.submit-btn:active {
+    transform: scale(0.97);
+    box-shadow: 0 0 10px rgba(142, 45, 226, 0.4);
+}
+
+.prediction-box {
+    background: linear-gradient(90deg, #4a6cf7, #8e2de2);
+    color: white;
+    font-size: 22px;
+    font-weight: bold;
+    padding: 15px;
+    margin: 30px auto 10px;
+    border-radius: 10px;
+    text-align: center;
+    box-shadow: 0 0 10px rgba(0,0,0,0.1);
+    width: calc(100% - 60px);
+}
+
+input,
+select {
+  padding: 10px;
+  border: 2px solid #ccc;
+  border-radius: 8px;
+  font-size: 16px;
+  transition: all 0.3s ease;
+  background-color: #ffffff;
+  outline: none;
+}
+
+/* 👇 Hover Effect */
+input:hover,
+select:hover {
+  border-color: #8e2de2;
+  box-shadow: 0 0 10px rgba(142, 45, 226, 0.5);
+  transform: scale(1.03);
+}
+
+/* 👇 Focus Effect for accessibility */
+input:focus,
+select:focus {
+  border-color: #4a6cf7;
+  box-shadow: 0 0 12px rgba(74, 108, 247, 0.6);
+  transform: scale(1.05);
+}
+
+.footer{
+    text-align: center;
+    padding: 20px;
+    background: linear-gradient(90deg, #4a00e0, #8e2de2);
+    color: white;
+    font-size: 14px;
+    font-weight:bolder;
+    position: relative;
+    bottom: 0;
+    width: 100%;
+    margin-top: 40px;
+    border-top-left-radius: 10px;
+    border-top-right-radius: 10px;
+}
+
+.footer-1{
+    font-size: 13px;
+    margin-top: 5px; 
+    font-weight: bolder;
+}
+
+/* 🎯 Animate line box only around the form */
+.form-wrapper {
+    position: relative;
+    max-width: 700px;
+    margin: 30px auto;
+    padding: 30px;
+    border-radius: 20px;
+    background: #ffffff;
+    box-shadow: 0 0 15px rgba(0, 0, 0, 0.1);
+    overflow: hidden;
+}
+
+/* ✨ Animated moving line */
+.animated-line::before,
+.animated-line::after {
+    content: '';
+    position: absolute;
+    background: linear-gradient(to right, #00c6ff, #0072ff);
+    opacity: 0.8;
+    z-index: 1;
+}
+
+/* Horizontal line (top) */
+.animated-line::before {
+    height: 3px;
+    width: 100%;
+    top: 0;
+    left: -100%;
+    animation: slide-horizontal 4s linear infinite;
+}
+
+/* Vertical line (left) */
+.animated-line::after {
+    width: 3px;
+    height: 100%;
+    top: -100%;
+    left: 0;
+    animation: slide-vertical 4s linear infinite;
+}
+
+/* Animation keyframes */
+@keyframes slide-horizontal {
+    0% { left: -100%; }
+    100% { left: 100%; }
+}
+
+@keyframes slide-vertical {
+    0% { top: -100%; }
+    100% { top: 100%; }
+}
+

@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Employee Salary Prediction</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}" />
+</head>
+<body>
+  <div class="container">
+    <div class="header">
+      <img src="https://cdn-icons-png.flaticon.com/512/3063/3063829.png" alt="Salary Icon">
+      <h1>Employee Salary Predictor</h1>
+      <p>Enter your details and find out your expected salary</p>
+    </div>
+
+    <!-- ✅ Form Wrapper with Animation -->
+    <div class="form-wrapper">
+      <div class="animated-line"></div>
+
+      <form method="POST" action="/predict">
+        <div class="form-section">
+          <div class="form-group">
+            <label for="education">Education Level</label>
+            <select id="education" name="education">
+              <option value="">Select education</option>
+              <option value="Engineer">Engineer</option>
+              <option value="Bachelors">Bachelors</option>
+              <option value="Masters">Masters</option>
+              <option value="PhD">PhD</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="experience">Years of Experience</label>
+            <input type="number" id="experience" name="experience" placeholder="e.g. 5">
+          </div>
+          <div class="form-group">
+            <label for="location">Location</label>
+            <select id="location" name="location">
+              <option value="">Select location</option>
+              <option value="mumbai">Mumbai</option>
+              <option value="delhi">Delhi</option>
+              <option value="bangalore">Bangalore</option>
+              <option value="nagpur">Nagpur</option>
+              <option value="jaipur">Jaipur</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="jobtitle">Job Title</label>
+            <select id="jobtitle" name="jobtitle">
+              <option value="">Select job title</option>
+              <option value="developer">Developer</option>
+              <option value="designer">Designer</option>
+              <option value="manager">Manager</option>
+              <option value="analyst">Analyst</option>
+              <option value="consultant">Consultant</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="age">Age</label>
+            <input type="number" id="age" name="age" placeholder="e.g. 28">
+          </div>
+          <div class="form-group">
+            <label for="gender">Gender</label>
+            <select id="gender" name="gender">
+              <option value="">Select gender</option>
+              <option value="male">Male</option>
+              <option value="female">Female</option>
+              <option value="other">Other</option>
+            </select>
+          </div>
+        </div>
+        <button type="submit" class="submit-btn">Predict Salary →</button>
+      </form>
+    </div>
+
+    <!-- ✅ Prediction Output -->
+    {% if prediction_text %}
+    <div class="prediction-box">
+      <p>{{ prediction_text }}</p>
+    </div>
+    {% endif %}
+  </div>
+
+  <!-- ✅ Footer -->
+  <footer class="footer">
+    © 2025 Employee Salary Predictor. All rights reserved.
+    <div class="footer-1">
+      Developed by <strong>Bhavesh Ghatode</strong>
+    </div>
+  </footer>
+</body>
+</html>
