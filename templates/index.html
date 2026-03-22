@@ -1,93 +1,458 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8" />
+  <meta charset="UTF-8"/>
   <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
-  <title>Employee Salary Prediction</title>
-  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}" />
+  <title>WorthForge.ai — Know Your Worth</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%23c9a84c'/%3E%3Cstop offset='100%25' stop-color='%23f0d080'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='100' height='100' rx='22' fill='%230e1018'/%3E%3Crect width='100' height='100' rx='22' fill='none' stroke='%23c9a84c' stroke-width='3'/%3E%3Crect x='18' y='74' width='64' height='8' rx='3' fill='%23c9a84c' opacity='.7'/%3E%3Crect x='26' y='63' width='48' height='13' rx='2' fill='%23c9a84c' opacity='.45'/%3E%3Cpath d='M16 42 Q16 34 26 32 L74 32 Q84 32 84 42 L84 62 L16 62 Z' fill='none' stroke='url(%23g)' stroke-width='2.5'/%3E%3Cpath d='M28 44 L38 58 L50 48 L62 58 L72 44' fill='none' stroke='url(%23g)' stroke-width='4' stroke-linecap='round' stroke-linejoin='round'/%3E%3Ccircle cx='50' cy='20' r='4' fill='%23f0d080' opacity='.9'/%3E%3Cline x1='50' y1='26' x2='50' y2='31' stroke='%23f0d080' stroke-width='2.5' stroke-linecap='round'/%3E%3Cline x1='38' y1='28' x2='35' y2='31' stroke='%23f0d080' stroke-width='2' stroke-linecap='round' opacity='.7'/%3E%3Cline x1='62' y1='28' x2='65' y2='31' stroke='%23f0d080' stroke-width='2' stroke-linecap='round' opacity='.7'/%3E%3C/svg%3E">
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=Cabinet+Grotesk:wght@300;400;500;700&display=swap" rel="stylesheet"/>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --ink:   #08090c;
+      --card:  #13161f;
+      --edge:  #1f2335;
+      --gold:  #c9a84c;
+      --gold2: #f0d080;
+      --silver:#8892aa;
+      --text:  #e8ecf5;
+      --dim:   #555d75;
+      --green: #3ecf8e;
+      --blue:  #4f7fff;
+      --r:     18px;
+    }
+
+    /* CURSOR */
+    * { cursor: none !important; }
+    #cur  { width:10px;height:10px;background:var(--gold);border-radius:50%;position:fixed;pointer-events:none;z-index:9999;transform:translate(-50%,-50%);transition:width .2s,height .2s;mix-blend-mode:difference; }
+    #ring { width:38px;height:38px;border:1.5px solid rgba(201,168,76,.45);border-radius:50%;position:fixed;pointer-events:none;z-index:9998;transform:translate(-50%,-50%);transition:left .12s ease,top .12s ease,width .25s,height .25s; }
+
+    body {
+      background: var(--ink);
+      color: var(--text);
+      font-family: 'Cabinet Grotesk', sans-serif;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    /* ORBS */
+    .orb { position:fixed;border-radius:50%;filter:blur(100px);opacity:.15;pointer-events:none;animation:drift 16s ease-in-out infinite alternate; }
+    .orb1 { width:520px;height:520px;background:#c9a84c;top:-180px;left:-180px; }
+    .orb2 { width:420px;height:420px;background:#3ecf8e;bottom:-120px;right:-120px;animation-delay:-6s; }
+    .orb3 { width:320px;height:320px;background:#4f7fff;top:45%;left:55%;animation-delay:-10s; }
+    @keyframes drift { from{transform:translate(0,0) scale(1)} to{transform:translate(45px,35px) scale(1.1)} }
+
+    /* NOISE */
+    body::after { content:'';position:fixed;inset:0;background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.03'/%3E%3C/svg%3E");pointer-events:none;z-index:1;opacity:.5; }
+
+    .wrap { position:relative;z-index:2;max-width:860px;margin:0 auto;padding:64px 24px 100px; }
+
+    /* HERO */
+    .hero { text-align:center;margin-bottom:64px; }
+    .eyebrow {
+      display:inline-flex;align-items:center;gap:10px;
+      background:linear-gradient(135deg,rgba(201,168,76,.1),rgba(201,168,76,.04));
+      border:1px solid rgba(201,168,76,.22);border-radius:100px;
+      padding:8px 22px;font-size:.7rem;letter-spacing:.2em;text-transform:uppercase;
+      color:var(--gold);margin-bottom:28px;
+      animation:fadeDown .7s cubic-bezier(.16,1,.3,1) both;
+    }
+    .eyebrow::before { content:'';width:6px;height:6px;background:var(--gold);border-radius:50%;animation:blink 2s ease infinite; }
+    @keyframes blink { 0%,100%{opacity:1;transform:scale(1)} 50%{opacity:.3;transform:scale(1.6)} }
+
+    .hero h1 {
+      font-family:'Playfair Display',serif;
+      font-size:clamp(2.8rem,7vw,5.5rem);
+      font-weight:900;line-height:.95;letter-spacing:-.03em;
+      animation:fadeDown .7s cubic-bezier(.16,1,.3,1) .1s both;
+    }
+    .gold-text {
+      display:block;
+      background:linear-gradient(120deg,var(--gold) 0%,var(--gold2) 40%,var(--gold) 80%);
+      background-size:200%;
+      -webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;
+      animation:shimmer 4s linear infinite, fadeDown .7s cubic-bezier(.16,1,.3,1) .15s both;
+      padding-bottom:0.18em;
+      line-height:1.15;
+    }
+    @keyframes shimmer { 0%{background-position:200% center} 100%{background-position:-200% center} }
+
+    .hero p { color:var(--silver);font-size:1rem;font-weight:300;margin-top:18px;letter-spacing:.02em;animation:fadeDown .7s .2s both; }
+    .divider { width:56px;height:2px;background:linear-gradient(90deg,transparent,var(--gold),transparent);margin:24px auto 0;animation:fadeDown .7s .25s both; }
+
+    /* GLASS CARD */
+    .glass {
+      background:linear-gradient(135deg,rgba(255,255,255,.04),rgba(255,255,255,.01));
+      border:1px solid rgba(255,255,255,.07);
+      border-radius:var(--r);
+      padding:40px;margin-bottom:20px;position:relative;overflow:hidden;
+      animation:fadeUp .6s cubic-bezier(.16,1,.3,1) both;
+    }
+    .glass::before { content:'';position:absolute;top:0;left:0;right:0;height:1px;background:linear-gradient(90deg,transparent,rgba(201,168,76,.35),transparent); }
+    @media(max-width:600px){.glass{padding:24px 18px;}}
+
+    .sec-label {
+      font-size:.68rem;letter-spacing:.2em;text-transform:uppercase;
+      color:var(--gold);font-weight:700;margin-bottom:28px;
+      display:flex;align-items:center;gap:12px;
+    }
+    .sec-label::after { content:'';flex:1;height:1px;background:linear-gradient(90deg,var(--edge),transparent); }
+
+    /* FORM */
+    .form-grid { display:grid;grid-template-columns:1fr 1fr;gap:20px; }
+    @media(max-width:580px){.form-grid{grid-template-columns:1fr;}}
+    .field { display:flex;flex-direction:column;gap:9px; }
+    .field label { font-size:.76rem;font-weight:500;color:var(--silver);letter-spacing:.06em;text-transform:uppercase; }
+    .field input,.field select {
+      background:rgba(255,255,255,.04);border:1px solid var(--edge);
+      border-radius:10px;color:var(--text);
+      font-family:'Cabinet Grotesk',sans-serif;font-size:1rem;
+      padding:13px 16px;outline:none;-webkit-appearance:none;
+      transition:border-color .2s,box-shadow .2s,background .2s;
+    }
+    .field input:focus,.field select:focus {
+      border-color:var(--gold);background:rgba(201,168,76,.06);
+      box-shadow:0 0 0 3px rgba(201,168,76,.1),0 0 20px rgba(201,168,76,.08);
+    }
+    .field select option { background:#13161f; }
+
+    /* BUTTON */
+    .submit-btn {
+      width:100%;margin-top:32px;padding:18px 32px;
+      background:linear-gradient(135deg,#c9a84c,#f0d080,#c9a84c);background-size:200%;
+      color:#08090c;border:none;border-radius:12px;
+      font-family:'Cabinet Grotesk',sans-serif;font-size:1rem;font-weight:700;
+      letter-spacing:.08em;text-transform:uppercase;
+      position:relative;overflow:hidden;
+      transition:transform .2s,box-shadow .2s,background-position .4s;
+    }
+    .submit-btn:hover { transform:translateY(-3px);box-shadow:0 16px 48px rgba(201,168,76,.35);background-position:right center; }
+    .submit-btn:active { transform:translateY(-1px); }
+    .shine { position:absolute;top:0;left:-100%;width:60%;height:100%;background:linear-gradient(90deg,transparent,rgba(255,255,255,.28),transparent);transform:skewX(-20deg);transition:left .5s; }
+    .submit-btn:hover .shine { left:150%; }
+
+    /* ERROR */
+    .error-box { background:rgba(255,80,80,.08);border:1px solid rgba(255,80,80,.25);color:#ff8080;border-radius:12px;padding:14px 20px;margin-bottom:20px;font-size:.9rem;animation:fadeUp .4s both; }
+
+    /* SALARY REVEAL */
+    .salary-reveal {
+      position:relative;text-align:center;padding:60px 40px;
+      margin-bottom:20px;overflow:hidden;
+      animation:fadeUp .6s cubic-bezier(.16,1,.3,1) both;
+    }
+    .salary-reveal::before { content:'';position:absolute;inset:0;background:radial-gradient(ellipse at 50% 0%,rgba(201,168,76,.13) 0%,transparent 70%); }
+    .salary-reveal::after  { content:'';position:absolute;top:0;left:0;right:0;height:1px;background:linear-gradient(90deg,transparent,var(--gold),transparent); }
+    .sal-eye { font-size:.68rem;letter-spacing:.22em;text-transform:uppercase;color:var(--gold);margin-bottom:16px; }
+    .sal-num {
+      font-family:'Playfair Display',serif;
+      font-size:clamp(3.5rem,9vw,6.5rem);font-weight:900;line-height:1;letter-spacing:-.03em;
+      background:linear-gradient(120deg,var(--gold) 0%,var(--gold2) 45%,var(--gold) 90%);
+      background-size:200%;-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;
+      animation:shimmer 3s linear infinite;
+    }
+    .sal-unit { font-family:'Cabinet Grotesk',sans-serif;font-size:1.4rem;color:var(--silver);margin-left:8px;-webkit-text-fill-color:var(--silver); }
+    .sal-sub { color:var(--dim);font-size:.83rem;margin-top:14px;letter-spacing:.04em; }
+
+    /* PARTICLES */
+    .pts { position:absolute;inset:0;pointer-events:none;overflow:hidden; }
+    .pt  { position:absolute;border-radius:50%;animation:floatUp 3s ease-in infinite;opacity:0; }
+    @keyframes floatUp { 0%{transform:translateY(0) scale(0);opacity:0} 20%{opacity:.9} 100%{transform:translateY(-220px) translateX(var(--dx,0px)) scale(.2);opacity:0} }
+
+    /* STATS */
+    .stats-grid { display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-bottom:20px; }
+    @media(max-width:480px){.stats-grid{grid-template-columns:1fr 1fr;}}
+    .stat {
+      background:linear-gradient(135deg,rgba(255,255,255,.04),rgba(255,255,255,.01));
+      border:1px solid var(--edge);border-radius:14px;padding:22px 16px;text-align:center;
+      position:relative;overflow:hidden;
+      animation:fadeUp .5s cubic-bezier(.16,1,.3,1) both;
+      transition:transform .2s,border-color .2s;
+    }
+    .stat:hover { transform:translateY(-5px);border-color:rgba(201,168,76,.3); }
+    .stat::before { content:'';position:absolute;top:0;left:0;right:0;height:2px;background:linear-gradient(90deg,transparent,var(--gold),transparent);opacity:0;transition:opacity .2s; }
+    .stat:hover::before { opacity:1; }
+    .stat-val { font-family:'Playfair Display',serif;font-size:1.6rem;font-weight:700;color:var(--gold);letter-spacing:-.02em; }
+    .stat-lbl { font-size:.68rem;color:var(--dim);letter-spacing:.1em;text-transform:uppercase;margin-top:5px; }
+    .stat:nth-child(1){animation-delay:.05s}.stat:nth-child(2){animation-delay:.12s}.stat:nth-child(3){animation-delay:.19s}
+
+    /* PROGRESS */
+    .prog-hdr { display:flex;justify-content:space-between;margin-bottom:8px; }
+    .prog-hdr span:first-child { font-size:.82rem;color:var(--silver); }
+    .prog-hdr span:last-child  { font-size:.82rem;font-weight:600;color:var(--text); }
+    .prog-track { height:6px;background:rgba(255,255,255,.05);border-radius:100px;overflow:hidden;margin-bottom:22px;position:relative; }
+    .prog-fill  { height:100%;border-radius:100px;width:0;transition:width 1.6s cubic-bezier(.4,0,.2,1);position:relative; }
+    .prog-fill::after { content:'';position:absolute;right:0;top:-3px;width:12px;height:12px;border-radius:50%;background:inherit;box-shadow:0 0 10px 2px currentColor; }
+    .fa { background:linear-gradient(90deg,#c9a84c,#f0d080); }
+    .fb { background:linear-gradient(90deg,#4f7fff,#90b0ff); }
+    .fc { background:linear-gradient(90deg,#3ecf8e,#7eedc0); }
+
+    /* CHART */
+    .chart-box { height:240px;position:relative; }
+
+    footer { text-align:center;color:var(--dim);font-size:.8rem;padding:40px 20px 32px;position:relative;z-index:2;letter-spacing:.04em; }
+    .footer-copy { margin-bottom:16px; }
+    .footer-craft {
+      display:inline-flex;align-items:center;gap:10px;
+      border:1px solid rgba(201,168,76,.18);border-radius:100px;
+      padding:9px 22px;
+      background:linear-gradient(135deg,rgba(201,168,76,.07),rgba(201,168,76,.02));
+      position:relative;overflow:hidden;
+    }
+    .footer-craft::before {
+      content:'';position:absolute;inset:0;
+      background:linear-gradient(90deg,transparent,rgba(201,168,76,.14),transparent);
+      transform:translateX(-100%);
+      animation:fshine 3.5s ease-in-out infinite;
+    }
+    @keyframes fshine { 0%{transform:translateX(-100%)} 55%,100%{transform:translateX(110%)} }
+    .footer-craft .fdot { width:7px;height:7px;border-radius:50%;background:var(--gold);box-shadow:0 0 8px var(--gold);animation:blink 2s ease infinite;flex-shrink:0; }
+    .footer-craft .fname {
+      font-family:'Playfair Display',serif;font-size:.98rem;font-weight:700;
+      background:linear-gradient(120deg,var(--gold),var(--gold2),var(--gold));background-size:200%;
+      -webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;
+      animation:shimmer 4s linear infinite;letter-spacing:.04em;
+    }
+    .footer-craft .fbadge { font-size:.62rem;letter-spacing:.14em;text-transform:uppercase;color:var(--dim);border-left:1px solid var(--edge);padding-left:10px; }
+
+    @keyframes fadeDown { from{opacity:0;transform:translateY(-24px)} to{opacity:1;transform:translateY(0)} }
+    @keyframes fadeUp   { from{opacity:0;transform:translateY(28px)}  to{opacity:1;transform:translateY(0)} }
+  </style>
 </head>
 <body>
-  <div class="container">
-    <div class="header">
-      <img src="https://cdn-icons-png.flaticon.com/512/3063/3063829.png" alt="Salary Icon">
-      <h1>Employee Salary Predictor</h1>
-      <p>Enter your details and find out your expected salary</p>
+
+<div id="cur"></div>
+<div id="ring"></div>
+<div class="orb orb1"></div>
+<div class="orb orb2"></div>
+<div class="orb orb3"></div>
+
+<div class="wrap">
+
+  <header class="hero">
+    <div class="eyebrow">AI-Powered · Indian Market · Live Insights</div>
+    <!-- Brand Icon Option 5: Anvil + Spark -->
+    <div style="display:flex;justify-content:center;margin-bottom:20px;animation:fadeDown .7s cubic-bezier(.16,1,.3,1) .05s both;">
+      <svg width="72" height="72" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <linearGradient id="ig" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stop-color="#c9a84c"/>
+            <stop offset="100%" stop-color="#f0d080"/>
+          </linearGradient>
+        </defs>
+        <rect width="100" height="100" rx="22" fill="#13161f"/>
+        <rect width="100" height="100" rx="22" fill="none" stroke="#c9a84c" stroke-width="2.5"/>
+        <!-- Anvil base -->
+        <rect x="18" y="74" width="64" height="8" rx="3" fill="#c9a84c" opacity=".7"/>
+        <!-- Anvil neck -->
+        <rect x="26" y="63" width="48" height="13" rx="2" fill="#c9a84c" opacity=".45"/>
+        <!-- Anvil top body -->
+        <path d="M16 42 Q16 34 26 32 L74 32 Q84 32 84 42 L84 62 L16 62 Z" fill="none" stroke="url(#ig)" stroke-width="2.5"/>
+        <!-- W letterform -->
+        <path d="M28 44 L38 58 L50 48 L62 58 L72 44" fill="none" stroke="url(#ig)" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+        <!-- Spark dot -->
+        <circle cx="50" cy="20" r="4" fill="#f0d080" opacity=".95"/>
+        <!-- Spark lines -->
+        <line x1="50" y1="26" x2="50" y2="31" stroke="#f0d080" stroke-width="2.5" stroke-linecap="round"/>
+        <line x1="38" y1="28" x2="35" y2="31" stroke="#f0d080" stroke-width="2" stroke-linecap="round" opacity=".7"/>
+        <line x1="62" y1="28" x2="65" y2="31" stroke="#f0d080" stroke-width="2" stroke-linecap="round" opacity=".7"/>
+      </svg>
     </div>
+    <h1>Worth<span class="gold-text">Forge.ai</span></h1>
+    <p>Forge your true market value with machine learning precision</p>
+    <div class="divider"></div>
+  </header>
 
-    <!-- ✅ Form Wrapper with Animation -->
-    <div class="form-wrapper">
-      <div class="animated-line"></div>
+  <div class="glass" style="animation-delay:.1s">
+    <div class="sec-label">Candidate Profile</div>
+    <form method="POST" action="/predict">
+      <div class="form-grid">
 
-      <form method="POST" action="/predict">
-        <div class="form-section">
-          <div class="form-group">
-            <label for="education">Education Level</label>
-            <select id="education" name="education">
-              <option value="">Select education</option>
-              <option value="Engineer">Engineer</option>
-              <option value="Bachelors">Bachelors</option>
-              <option value="Masters">Masters</option>
-              <option value="PhD">PhD</option>
-            </select>
-          </div>
-          <div class="form-group">
-            <label for="experience">Years of Experience</label>
-            <input type="number" id="experience" name="experience" placeholder="e.g. 5">
-          </div>
-          <div class="form-group">
-            <label for="location">Location</label>
-            <select id="location" name="location">
-              <option value="">Select location</option>
-              <option value="mumbai">Mumbai</option>
-              <option value="delhi">Delhi</option>
-              <option value="bangalore">Bangalore</option>
-              <option value="nagpur">Nagpur</option>
-              <option value="jaipur">Jaipur</option>
-            </select>
-          </div>
-          <div class="form-group">
-            <label for="jobtitle">Job Title</label>
-            <select id="jobtitle" name="jobtitle">
-              <option value="">Select job title</option>
-              <option value="developer">Developer</option>
-              <option value="designer">Designer</option>
-              <option value="manager">Manager</option>
-              <option value="analyst">Analyst</option>
-              <option value="consultant">Consultant</option>
-            </select>
-          </div>
-          <div class="form-group">
-            <label for="age">Age</label>
-            <input type="number" id="age" name="age" placeholder="e.g. 28">
-          </div>
-          <div class="form-group">
-            <label for="gender">Gender</label>
-            <select id="gender" name="gender">
-              <option value="">Select gender</option>
-              <option value="male">Male</option>
-              <option value="female">Female</option>
-              <option value="other">Other</option>
-            </select>
-          </div>
+        <div class="field">
+          <label>Education Level</label>
+          <select name="education" required>
+            <option value="">Select education</option>
+            <option value="Bachelor's" {% if selected_education == "Bachelor's" %}selected{% endif %}>Bachelor's</option>
+            <option value="Master's"   {% if selected_education == "Master's"   %}selected{% endif %}>Master's</option>
+            <option value="PhD"        {% if selected_education == "PhD"        %}selected{% endif %}>PhD</option>
+          </select>
         </div>
-        <button type="submit" class="submit-btn">Predict Salary →</button>
-      </form>
-    </div>
 
-    <!-- ✅ Prediction Output -->
-    {% if prediction_text %}
-    <div class="prediction-box">
-      <p>{{ prediction_text }}</p>
-    </div>
-    {% endif %}
+        <div class="field">
+          <label>Years of Experience</label>
+          <input type="number" name="experience" placeholder="e.g. 5" min="0" max="50" step="0.5" value="{{ selected_experience or '' }}" required>
+        </div>
+
+        <div class="field">
+          <label>Age</label>
+          <input type="number" name="age" placeholder="e.g. 28" min="18" max="70" value="{{ selected_age or '' }}" required>
+        </div>
+
+        <div class="field">
+          <label>Gender</label>
+          <select name="gender" required>
+            <option value="">Select gender</option>
+            <option value="Male"   {% if selected_gender == "Male"   %}selected{% endif %}>Male</option>
+            <option value="Female" {% if selected_gender == "Female" %}selected{% endif %}>Female</option>
+          </select>
+        </div>
+
+        <div class="field" style="grid-column:1/-1">
+          <label>Job Title</label>
+          <select name="jobtitle" required>
+            <option value="">Select job title</option>
+            <option value="Software Engineer"  {% if selected_job == "Software Engineer"  %}selected{% endif %}>Software Engineer</option>
+            <option value="Data Analyst"       {% if selected_job == "Data Analyst"       %}selected{% endif %}>Data Analyst</option>
+            <option value="Data Scientist"     {% if selected_job == "Data Scientist"     %}selected{% endif %}>Data Scientist</option>
+            <option value="Senior Manager"     {% if selected_job == "Senior Manager"     %}selected{% endif %}>Senior Manager</option>
+            <option value="Sales Associate"    {% if selected_job == "Sales Associate"    %}selected{% endif %}>Sales Associate</option>
+            <option value="Product Manager"    {% if selected_job == "Product Manager"    %}selected{% endif %}>Product Manager</option>
+            <option value="Director"           {% if selected_job == "Director"           %}selected{% endif %}>Director</option>
+            <option value="Marketing Analyst"  {% if selected_job == "Marketing Analyst"  %}selected{% endif %}>Marketing Analyst</option>
+            <option value="Financial Analyst"  {% if selected_job == "Financial Analyst"  %}selected{% endif %}>Financial Analyst</option>
+            <option value="Project Manager"    {% if selected_job == "Project Manager"    %}selected{% endif %}>Project Manager</option>
+            <option value="HR Manager"         {% if selected_job == "HR Manager"         %}selected{% endif %}>HR Manager</option>
+            <option value="Business Analyst"   {% if selected_job == "Business Analyst"   %}selected{% endif %}>Business Analyst</option>
+            <option value="Operations Manager" {% if selected_job == "Operations Manager" %}selected{% endif %}>Operations Manager</option>
+            <option value="Senior Engineer"    {% if selected_job == "Senior Engineer"    %}selected{% endif %}>Senior Engineer</option>
+            <option value="Consultant"         {% if selected_job == "Consultant"         %}selected{% endif %}>Consultant</option>
+          </select>
+        </div>
+
+      </div>
+      <button type="submit" class="submit-btn">
+        <div class="shine"></div>
+        Analyse Salary →
+      </button>
+    </form>
   </div>
 
-  <!-- ✅ Footer -->
-  <footer class="footer">
-    © 2025 Employee Salary Predictor. All rights reserved.
-    <div class="footer-1">
-      Developed by <strong>Bhavesh Ghatode</strong>
+  {% if error %}
+  <div class="error-box">{{ error }}</div>
+  {% endif %}
+
+  {% if salary_lakhs %}
+
+  <div class="glass salary-reveal">
+    <div class="pts" id="pts"></div>
+    <div class="sal-eye">Predicted Annual Compensation</div>
+    <div class="sal-num" id="salNum">₹0<span class="sal-unit">LPA</span></div>
+    <div class="sal-sub">{{ selected_job }} · WorthForge.ai · {{ selected_experience }} yrs experience</div>
+  </div>
+
+  <div class="stats-grid">
+    <div class="stat">
+      <div class="stat-val">₹{{ (salary_lakhs / 12) | round(2) }}L</div>
+      <div class="stat-lbl">Per Month</div>
     </div>
-  </footer>
+    <div class="stat">
+      <div class="stat-val">{{ salary_lakhs }}</div>
+      <div class="stat-lbl">Annual LPA</div>
+    </div>
+    <div class="stat">
+      <div class="stat-val">₹{{ (salary_lakhs * 100000 / 2080) | round(0) | int }}</div>
+      <div class="stat-lbl">Per Hour</div>
+    </div>
+  </div>
+
+  <div class="glass" style="animation-delay:.15s">
+    <div class="sec-label">Market Comparison</div>
+
+    <div class="prog-hdr"><span>Your Predicted Salary</span><span>₹{{ salary_lakhs }} LPA</span></div>
+    <div class="prog-track"><div class="prog-fill fa" data-w="{{ [salary_lakhs / 80 * 100, 97] | min }}"></div></div>
+
+    <div class="prog-hdr"><span>Industry Average · {{ selected_job }}</span><span>₹{{ avg_lpa }} LPA</span></div>
+    <div class="prog-track"><div class="prog-fill fb" data-w="{{ [avg_lpa / 80 * 100, 97] | min }}"></div></div>
+
+    <div class="prog-hdr"><span>Top 10% Earners</span><span>₹{{ top_lpa }} LPA</span></div>
+    <div class="prog-track"><div class="prog-fill fc" data-w="{{ [top_lpa / 80 * 100, 97] | min }}"></div></div>
+  </div>
+
+  <div class="glass" style="animation-delay:.2s">
+    <div class="sec-label">10-Year Growth Projection</div>
+    <div class="chart-box"><canvas id="chart"></canvas></div>
+  </div>
+
+  {% endif %}
+</div>
+
+<footer>
+  <div class="footer-copy">© 2026 WorthForge.ai · Know Your Worth</div>
+  <div class="footer-craft">
+    <span class="fdot"></span>
+    <svg width="18" height="18" viewBox="0 0 100 100" style="flex-shrink:0;opacity:.8">
+      <defs><linearGradient id="fg" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#c9a84c"/><stop offset="100%" stop-color="#f0d080"/></linearGradient></defs>
+      <rect width="100" height="100" rx="22" fill="#13161f"/>
+      <rect x="18" y="74" width="64" height="8" rx="3" fill="#c9a84c" opacity=".7"/>
+      <rect x="26" y="63" width="48" height="13" rx="2" fill="#c9a84c" opacity=".45"/>
+      <path d="M16 42 Q16 34 26 32 L74 32 Q84 32 84 42 L84 62 L16 62 Z" fill="none" stroke="url(#fg)" stroke-width="2.5"/>
+      <path d="M28 44 L38 58 L50 48 L62 58 L72 44" fill="none" stroke="url(#fg)" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+      <circle cx="50" cy="20" r="4" fill="#f0d080" opacity=".95"/>
+      <line x1="50" y1="26" x2="50" y2="31" stroke="#f0d080" stroke-width="2.5" stroke-linecap="round"/>
+    </svg>
+    <span class="fname">Bhavesh Ghatode</span>
+    <span class="fbadge">Crafted with ♥</span>
+  </div>
+</footer>
+
+<script>
+  /* CURSOR */
+  const cur=document.getElementById('cur'),ring=document.getElementById('ring');
+  let mx=0,my=0,rx=0,ry=0;
+  document.addEventListener('mousemove',e=>{mx=e.clientX;my=e.clientY;cur.style.left=mx+'px';cur.style.top=my+'px';});
+  function lerpRing(){rx+=(mx-rx)*.12;ry+=(my-ry)*.12;ring.style.left=rx+'px';ring.style.top=ry+'px';requestAnimationFrame(lerpRing);}
+  lerpRing();
+  document.querySelectorAll('button,select,input').forEach(el=>{
+    el.addEventListener('mouseenter',()=>{cur.style.width='20px';cur.style.height='20px';ring.style.width='54px';ring.style.height='54px';});
+    el.addEventListener('mouseleave',()=>{cur.style.width='10px';cur.style.height='10px';ring.style.width='38px';ring.style.height='38px';});
+  });
+
+  {% if salary_lakhs %}
+  /* COUNTER */
+  const T={{ salary_lakhs }},el=document.getElementById('salNum');
+  let t0=null;
+  (function count(ts){
+    if(!t0)t0=ts;
+    const p=Math.min((ts-t0)/1800,1),e=1-Math.pow(1-p,4);
+    el.innerHTML='₹'+(T*e).toFixed(2)+'<span class="sal-unit">LPA</span>';
+    if(p<1)requestAnimationFrame(count);
+  })(performance.now());
+
+  /* PARTICLES */
+  const pc=document.getElementById('pts');
+  const colors=['#c9a84c','#f0d080','#3ecf8e','#ffffff'];
+  for(let i=0;i<20;i++){
+    const p=document.createElement('div');p.className='pt';
+    const c=colors[Math.floor(Math.random()*colors.length)];
+    const s=2+Math.random()*4;
+    p.style.cssText=`left:${5+Math.random()*90}%;bottom:15%;width:${s}px;height:${s}px;background:${c};--dx:${(Math.random()-.5)*80}px;animation-delay:${Math.random()*3.5}s;animation-duration:${2.5+Math.random()*2.5}s;`;
+    pc.appendChild(p);
+  }
+
+  /* PROGRESS BARS */
+  setTimeout(()=>document.querySelectorAll('.prog-fill').forEach(b=>b.style.width=b.dataset.w+'%'),400);
+
+  /* CHART */
+  const sal={{ salary_lakhs }},labels=[],data=[];
+  for(let i=0;i<=10;i+=2){labels.push('Yr +'+i);data.push(+(sal*Math.pow(1.10,i)).toFixed(2));}
+  const ctx=document.getElementById('chart').getContext('2d');
+  const g=ctx.createLinearGradient(0,0,0,240);
+  g.addColorStop(0,'rgba(201,168,76,.28)');g.addColorStop(1,'rgba(201,168,76,0)');
+  new Chart(ctx,{
+    type:'line',
+    data:{labels,datasets:[{data,borderColor:'#c9a84c',borderWidth:2.5,
+      pointBackgroundColor:'#f0d080',pointBorderColor:'#08090c',pointBorderWidth:2,
+      pointRadius:6,pointHoverRadius:9,fill:true,backgroundColor:g,tension:.42}]},
+    options:{
+      responsive:true,maintainAspectRatio:false,
+      plugins:{legend:{display:false},tooltip:{backgroundColor:'#13161f',borderColor:'#1f2335',borderWidth:1,titleColor:'#c9a84c',bodyColor:'#e8ecf5',padding:12,callbacks:{label:c=>' ₹'+c.parsed.y+' LPA'}}},
+      scales:{
+        x:{grid:{color:'rgba(255,255,255,.04)'},ticks:{color:'#555d75',font:{family:'Cabinet Grotesk',size:12}}},
+        y:{grid:{color:'rgba(255,255,255,.04)'},ticks:{color:'#555d75',font:{family:'Cabinet Grotesk',size:12},callback:v=>'₹'+v+'L'}}
+      }
+    }
+  });
+  {% endif %}
+</script>
 </body>
 </html>
